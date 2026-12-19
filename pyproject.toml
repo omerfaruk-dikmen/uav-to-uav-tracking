@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uav-2-uav-detection"
+version = "0.1.0"
+description = "YOLO26s tabanlı İHA tespiti, takip, kilitlenme ve ZeroMQ üzerinden TCP görüntü aktarımı"
+requires-python = ">=3.11"
+dependencies = [
+  "ultralytics==8.4.191",
+  "opencv-python==5.0.0.93",
+  "numpy==2.5.2",
+  "pyzmq>=27,<28",
+  "torch>=2.9,<3",
+  "pymavlink>=2.4.40",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

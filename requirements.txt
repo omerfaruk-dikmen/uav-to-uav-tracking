@@ -1,0 +1,2 @@
+# Proje paketini ve pyproject.toml içindeki bağımlılıklarını kurar.
+-e .

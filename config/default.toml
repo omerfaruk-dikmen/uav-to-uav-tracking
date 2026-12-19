@@ -1,0 +1,82 @@
+# Göreli dosya yollarının başlangıcı bu TOML dosyasının bulunduğu klasördür.
+[source]
+path = "../videolar/AirVuz/ham/hizli.mp4"
+fps = 30.0 # JPG dizisi için varsayım; MP4 varsa kendi FPS bilgisini kullanır.
+loop = true
+
+[tracker]
+# none, kcf, csrt, lucas_kanade veya bytetrack. Terminal menüsünde varsayılan olarak seçilir.
+method = "none"
+
+[ucak]
+# sade: sarı vuruş alanı + kırmızı nihai hedef. debug: ek olarak yeşil YOLO ve mavi tracker kutuları.
+# İki görünümde de aynı JSON gönderilir.
+gorunum = "sade"
+# YOLO onayı olmadan tracker kutusunun nihai hedef sayılabileceği en uzun kaynak süresi.
+tracker_onay_ms = 1000
+
+[vurus_alani]
+# Vuruş alanı kenar boşlukları ve minimum hedef boyutu (görüntüye oran).
+yatay = 0.25
+dikey = 0.10
+min_boyut = 0.05
+
+[kilit]
+# Yer yazılımı kilit kuralları; süreler kaynak (video) zamanıyla, ms.
+sure_ms = 4000                  # Kesintisiz kilit süresi.
+tolerans_ms = 200               # Bir kilitte eksik/hatalı karelerin toplam süresi en fazla.
+baglanti_zaman_asimi_ms = 1000  # Bu kadar (duvar saati) mesaj gelmezse açık kilit kopar.
+min_kayit_ms = 500              # Bundan kısa kopan denemeler dosyaya yazılmaz.
+
+[yonlendirme]
+# Yer → uçak yönlendirme. Eksen sapması görüntünün yarısına oran (-1…+1).
+olu_bolge = 0.05    # Bu sapmanın altında yön ORTA.
+cikis_esigi = 0.08  # ORTA'dan çıkmak için gereken sapma (histerezis; yön titremesin).
+hiz_hz = 10         # Saniyedeki en fazla yönlendirme mesajı (duvar saati).
+
+[ucus]
+# Aşama 4: uçak yazılımı (görev bilgisayarı) → ArduPlane SITL. Yalnız `sender --sitl` ile kullanılır.
+# SERIAL2 (5763). Mission Planner SERIAL1'e (5762) bağlanır. SERIAL0 (5760) boş kalır,
+# çünkü o bağlantı kapanınca SITL kendini kapatıyor.
+baglanti = "tcp:127.0.0.1:5763"
+guvenli_irtifa_m = 100          # Kalkış ve dönme irtifası (eve göre).
+min_irtifa_m = 60               # Bunun altında kurtarma: burun +10°, yatış ±10°.
+irtifa_tamponu_m = 15           # min + tampon altında burun aşağı komut verilmez.
+max_irtifa_m = 160              # Bunun üstünde burun yukarı komut verilmez.
+max_yatis_deg = 30              # |ex| = 1 iken yatış.
+max_yunuslama_yukari_deg = 12   # ey = +1 iken burun yukarı.
+max_yunuslama_asagi_deg = 8     # ey = -1 iken burun aşağı.
+yatis_hizi_deg_s = 45           # Komut değişim hızı sınırı (basamaklarda sıçrama olmasın).
+yunuslama_hizi_deg_s = 20
+komut_hz = 10                   # SET_ATTITUDE_TARGET gönderim sıklığı.
+duz_ucus_s = 2.0                # Hedef kaybolunca önce bu kadar düz uçuş, sonra nokta etrafında dönme.
+# İniş (menüde Q, yalnız --sitl): AUTO görevi → yaklaşma noktaları → ev noktasına NAV_LAND → disarm.
+inis_yaklasma_m = 600           # Son yaklaşma noktasının ev (pist eşiği) noktasına uzaklığı.
+inis_yaklasma_irtifa_m = 30     # Son yaklaşma noktası irtifası (eve göre); ilk nokta 2 kat uzakta, 2 kat yüksekte.
+inis_yon_deg = 353              # Pist yönü; kalkışta yerdeki burun yönü okunursa o kullanılır.
+inis_zaman_asimi_s = 300        # Bu sürede disarm olmazsa beklemeyi bırak (uçak AUTO'da inmeye devam eder).
+
+[sitl]
+# scripts/start_sitl.py. Boş exe: Mission Planner'ın indirdiği Documents\Mission Planner\sitl\ArduPlane.exe.
+exe = ""
+model = "plane"
+home = "-35.363261,149.165230,584,353" # CMAC sahası (lat, lon, deniz seviyesinden irtifa m, yön°).
+calisma_klasoru = "../outputs/sitl"    # eeprom.bin ve uçuş logları.
+
+[detector]
+model = "../models/yolo26s.pt"
+class_id = 4
+label = "airplane"
+model_name = "YOLO26s"
+confidence = 0.15
+image_size = 960
+device = "auto" # CUDA varsa GPU 0; yoksa CPU.
+
+[network]
+host = "127.0.0.1"
+port = 5000
+komut_port = 5002 # Yer → uçak yönlendirme mesajları. (5001 artık kullanılmıyor; FPS göndericide seçilir.)
+jpeg_quality = 85
+retry_seconds = 2.0
+timeout_seconds = 5.0
+max_frame_bytes = 16777216 # 16 MiB; hatalı uzunluklara karşı üst sınır.
